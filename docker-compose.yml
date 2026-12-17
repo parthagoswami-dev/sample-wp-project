@@ -1,0 +1,39 @@
+services:
+  wp_db:
+    image: mysql:8.0
+    container_name: sample_wp_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - sample_wp_db_data:/var/lib/mysql
+    networks:
+      - wp_net
+
+  wordpress:
+    build: .
+    container_name: sample_wp_app
+    restart: unless-stopped
+    depends_on:
+      - wp_db
+    ports:
+      - "127.0.0.1:${WP_PORT}:80"
+    environment:
+      WORDPRESS_DB_HOST: wp_db:3306
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - sample_wp_html:/var/www/html
+    networks:
+      - wp_net
+
+volumes:
+  sample_wp_db_data:
+  sample_wp_html:
+
+networks:
+  wp_net:
